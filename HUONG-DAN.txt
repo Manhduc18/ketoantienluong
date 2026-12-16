@@ -1,7 +1,0 @@
-LedgerPay | Kế toán tiền lương
-Windows + .NET Framework 4.8 + SQL Server Express LocalDB 2019 hoặc mới hơn.
-Giải nén và mở LedgerPay.exe. Lần đầu tạo tài khoản quản trị với mật khẩu từ 8 ký tự.
-Chọn Tổng quan > Tạo dữ liệu mẫu để xem ví dụ 8 nhân viên. Dữ liệu mẫu sẽ được lưu vào LedgerPayVN.
-Khi sửa hồ sơ hoặc công, vào Bảng lương > Tính lương để cập nhật.
-Khóa sổ không hoàn tác được. Ứng dụng minh họa quy tắc 2026, cần rà soát trước khi tính lương thật.
-Hướng dẫn, giới hạn và mã nguồn tại https://github.com/Manhduc18/ketoantienluong
