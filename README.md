@@ -2,9 +2,22 @@
 
 ## [Mở demo trực tuyến trên máy tính hoặc điện thoại →](https://manhduc18.github.io/ketoantienluong/)
 
-Không cần cài đặt hay đăng nhập. Thử sửa công của NV001 từ 22 xuống 21 ngày, chọn **Tính lương** rồi mở **Phiếu lương**. Thực lĩnh sẽ đổi từ 22.840.000 đ thành 21.803.636 đ.
+Chọn **Kế toán** hoặc **Quản lý** trên màn hình đăng nhập để tự điền tài khoản mẫu, sau đó bấm **Đăng nhập**. Không cần tạo tài khoản.
 
-Bản web mô phỏng kỳ 12/2026 với 8 nhân viên và 4 phòng ban. Trên điện thoại, vuốt ngang thanh điều hướng và bảng để xem thêm. Dữ liệu chỉ nằm trong bộ nhớ trình duyệt. Tải lại trang để bắt đầu lại. Vui lòng dùng thông tin giả lập.
+| Vai trò | Tài khoản | Mật khẩu mẫu | Thao tác |
+|---|---|---|---|
+| Kế toán | `ketoan` | `Demo2026` | Ghi công, chỉnh phụ cấp và khấu trừ, tính lương, gửi duyệt |
+| Quản lý | `quanly` | `Demo2026` | Thêm và sửa hồ sơ, xem báo cáo, trả lại hoặc duyệt và khóa sổ |
+
+**Thử quy trình duyệt lương trong một tab**
+
+1. Đăng nhập Kế toán, chọn tháng 12/2026, mở Chấm công và đổi NV001 từ 22 xuống 21 công. Kiểm tra các khoản phát sinh, chọn **Tính lương** rồi **Gửi duyệt**.
+2. Đăng xuất, chọn Quản lý trong cùng tab. Mở **Bảng lương** và xem phiếu trước khi chọn **Trả lại** hoặc **Duyệt và khóa sổ**.
+3. Chọn tháng khác ở đầu trang hoặc nhấn một cột trong biểu đồ năm để đối chiếu. Mỗi kỳ có hồ sơ và trạng thái riêng. Các chỉnh sửa chỉ áp dụng cho tháng đang chọn.
+
+Bản web có 20 nhân viên giả lập tại 3 chi nhánh, 6 phòng ban và 12 kỳ năm 2026. Dữ liệu mẫu bao gồm nghỉ không lương, tăng lương, hoa hồng, thưởng dự án, thưởng lễ Tết, phụ cấp và tạm ứng. Các khoản cộng trong mô hình đều tính vào thu nhập chịu thuế. Tiền ăn là khoản nhập theo tháng, cần chỉnh riêng khi sửa công.
+
+Đăng nhập và phân quyền trên web chỉ mô phỏng quy trình trong trình duyệt. Tải lại trang hoặc chọn **Đặt lại mẫu** sẽ xóa thay đổi của cả năm. Dữ liệu không đồng bộ giữa các thiết bị. Không dùng thông tin thật.
 
 [Mã nguồn web](Web) chạy bằng HTML, CSS và JavaScript. GitHub Pages phục vụ các tệp này từ thư mục gốc của nhánh `gh-pages`. Bản desktop đầy đủ sử dụng C#, WinForms, ADO.NET và SQL Server.
 

@@ -16,8 +16,42 @@ const n=v=>v.toLocaleString("vi-VN");
 const money=v=>n(v)+" ₫";
 const btn=(act,label,cls="",id="")=>`<button type="button" class="${cls}" data-act="${act}" data-id="${id}">${label}</button>`;
 const line=(a,b,cls="")=>`<div class="row ${cls}"><span>${a}</span><b>${b}</b></div>`;
-const dlg=$("dialog"),form=$("form");
-let people=sample(),page=0,locked=false,dirty=false,timer,rows,totals,groups;
+const dlg=$("dialog"),form=$("dialog form");
+let year=yearData(),month=12,role="",page=0,timer,rows,totals,groups;
+let people,dirty,locked,period;
+const pad=i=>String(i).padStart(2,"0");
+const date=()=>pad(month)+"/2026";
+const manager=()=>role==="quanly";
+const editable=()=>!locked&&!period.submitted&&(manager()?page===1:page===2||page===3);
+const state=p=>p.locked?"Đã khóa sổ":p.submitted?"Chờ duyệt":p.dirty?"Chờ tính lại":"Kỳ đang mở";
+const entry=$("#entry");
+function choose(user){
+ entry.elements.user.value=user;entry.elements.pass.value="Demo2026";
+ document.querySelectorAll("[data-user]").forEach(b=>b.classList.toggle("selected",b.dataset.user===user));
+ $("#scope").textContent=user==="quanly"?"Quản lý hồ sơ, xem báo cáo, duyệt hoặc trả lại bảng lương.":"Ghi công, nhập phụ cấp và khấu trừ, tính lương và gửi duyệt.";
+ $("#invalid").textContent="";
+}
+entry.onsubmit=e=>{
+ e.preventDefault();
+ const user=entry.elements.user.value.trim().toLowerCase();
+ if(!["ketoan","quanly"].includes(user)||entry.elements.pass.value!=="Demo2026"){
+  $("#invalid").textContent="Tài khoản hoặc mật khẩu không đúng.";return;
+ }
+ role=user;page=0;$("#login").hidden=true;$("#workspace").hidden=false;render();window.scrollTo(0,0);
+};
+function logout(){
+ role="";$("#workspace").hidden=true;$("#login").hidden=false;
+ $("#content").replaceChildren();$("#notice").textContent="";choose("ketoan");window.scrollTo(0,0);
+}
+function selectMonth(m){
+ month=m;render();window.scrollTo(0,0);
+}
+function annual(){
+ const values=year.map(p=>p.dirty?null:aggregate(p.people.map(calculate)).net);
+ const max=Math.max(1,...values);
+ const bars=values.map((v,i)=>`<button data-act="month" data-id="${i+1}" class="${month===i+1?"current":""}" title="Tháng ${i+1} · ${v===null?"Chờ tính lại":money(v)} · ${state(year[i])}"><i style="height:${v===null?3:Math.max(4,92*v/max)}px"></i>${pad(i+1)}</button>`).join("");
+ return `<section><div class="head"><h2>Thực lĩnh năm 2026</h2><b>${values.includes(null)?"Còn kỳ chưa tính":money(values.reduce((a,b)=>a+b,0))}</b></div><div class="annual">${bars}</div></section>`;
+}
 function toast(t){
  clearTimeout(timer);$("#notice").textContent=t;
  timer=setTimeout(()=>$("#notice").textContent="",3200);
@@ -38,19 +72,19 @@ function dashboard(){
  const parts=[["Thực lĩnh","net"],["Bảo hiểm","insurance"],["Thuế TNCN","tax"],["Khấu trừ","minus"]];
  let angle=0;
  const stops=parts.map(([,k],i)=>{
-  const start=angle;angle+=totals[k]/totals.gross*360;
+  const start=angle;angle+=totals[k]/(totals.gross||1)*360;
   return colors[i]+" "+start+"deg "+angle+"deg";
  });
- const percent=k=>(totals[k]/totals.gross*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%";
+ const percent=k=>(totals[k]/(totals.gross||1)*100).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%";
  const max=Math.max(1,...groups.map(g=>g.net));
- return `<div class="hero">${skyline()}<h2>Tổng thực lĩnh</h2><strong>${money(totals.net)}</strong><p>${rows.length} nhân viên &nbsp; · &nbsp; ${groups.length} phòng ban &nbsp; · &nbsp; Tháng 12/2026</p></div>
+ return `<div class="hero">${skyline()}<h2>Tổng thực lĩnh</h2><strong>${money(totals.net)}</strong><p>${rows.length} nhân viên &nbsp; · &nbsp; ${groups.length} phòng ban &nbsp; · &nbsp; Tháng ${date()}</p></div>
  <div class="metrics">${[["Tổng thu nhập","gross",4,"#e0f5ec"],["Bảo hiểm","insurance",7,"#e9f1ff"],["Thuế TNCN","tax",5,"#fff3dc"]].map(([label,k,i,c],j)=>`<div class="panel"><span class="icon" style="background:${c};color:${colors[j]}">${icon(i)}</span><div><small>${label}</small><b>${money(totals[k])}</b></div></div>`).join("")}</div>
  <div class="charts"><section><h2>Thực lĩnh theo phòng ban</h2>${groups.map(g=>line(esc(g.dept),money(g.net))+`<div class="track"><i style="width:${g.net/max*100}%"></i></div>`).join("")}</section>
  <section><h2>Cơ cấu thu nhập</h2><div class="pie"><div class="donut" style="background:conic-gradient(${stops.join(",")})"><div><b>${percent("net")}</b><small>Thực lĩnh</small></div></div><div class="legend">${parts.map(([label,k],i)=>line(`<i class="dot" style="background:${colors[i]}"></i>${label}`,percent(k))).join("")}</div></div></section></div>`;
 }
-const fields={name:"Họ và tên",dept:"Phòng ban",salary:"Lương tháng",base:"Căn cứ bảo hiểm",dep:"Người phụ thuộc",standard:"Công chuẩn",days:"Công hưởng lương",plus:"Phụ cấp",minus:"Khấu trừ",earned:"Lương theo công",gross:"Thu nhập",social:"BHXH",health:"BHYT",job:"BHTN",insurance:"Bảo hiểm",tax:"Thuế TNCN",net:"Thực lĩnh",count:"Số NV",relief:"Giảm trừ gia cảnh",taxable:"Thu nhập tính thuế"};
-const editKeys=[[],["name","dept","salary","base","dep"],["standard","days"],["plus","minus"]];
-const cols=[["dept","gross","insurance","tax","net"],editKeys[1].slice(1),["dept","standard","days"],["dept","plus","minus"],["net","gross","insurance","tax","minus"],["dept","count","gross","social","health","job","tax","minus","net"]];
+const fields={title:"Chức vụ",office:"Chi nhánh",note:"Ghi chú",meal:"Ăn trưa",travel:"Đi lại",responsibility:"Trách nhiệm",sales:"Hoa hồng",project:"Thưởng dự án",bonus:"Thưởng dịp lễ, Tết và cuối năm",advance:"Tạm ứng",other:"Khấu trừ khác",name:"Họ và tên",dept:"Phòng ban",salary:"Lương tháng",base:"Căn cứ bảo hiểm",dep:"Người phụ thuộc",standard:"Công chuẩn",days:"Công hưởng lương",plus:"Phụ cấp & thưởng",minus:"Khấu trừ",earned:"Lương theo công",gross:"Thu nhập",social:"BHXH",health:"BHYT",job:"BHTN",insurance:"Bảo hiểm",tax:"Thuế TNCN",net:"Thực lĩnh",count:"Số NV",relief:"Giảm trừ gia cảnh",taxable:"Thu nhập tính thuế"};
+const editKeys=[[],["name","dept","title","office","salary","base","dep"],["standard","days","note"],[...plusKeys,...minusKeys]];
+const cols=[["dept","gross","insurance","tax","net"],editKeys[1].slice(1),["dept","standard","days","note"],["plus","minus","meal","travel","responsibility","sales","project","bonus","advance","other"],["net","gross","insurance","tax","minus"],["dept","count","gross","social","health","job","tax","minus","net"]];
 function table(){
  const report=page===5,slip=page===4||page===0;
  const cell=(key,v)=>`<td class="${key==="net"?"money":""}">${typeof v==="number"?n(v):esc(v)}</td>`;
@@ -60,31 +94,42 @@ function table(){
    const initials=r.name.split(/\s+/).map(x=>x[0]).slice(-2).join("");
    person=`<td><span class="avatar">${esc(initials)}</span>${esc(r.name)}<small>${r.code}</small></td>`;
   }
-  const action=report?"":`<td>${slip?btn("slip","Phiếu lương","link",i):locked?"Đã khóa":btn("edit","Chỉnh sửa","link",i)}</td>`;
-  return `<tr>${person}${cols[page].map(k=>cell(k,r[k])).join("")}${action}</tr>`;
+  const action=report?"":`<td>${slip?btn("slip","Phiếu lương","link",i):editable()?btn("edit","Chỉnh sửa","link",i):btn("view","Chi tiết","link",i)}</td>`;
+  return `<tr>${person}${action}${cols[page].map(k=>cell(k,r[k])).join("")}</tr>`;
  }).join("");
- return `<section><div class="head"><h2>${["Bảng lương tháng 12","Danh sách nhân viên","Ngày công trong tháng","Điều chỉnh theo nhân viên","Chi tiết lương","Tổng hợp theo phòng ban"][page]}</h2>
+ return `<section><div class="head"><h2>${["Bảng lương tháng "+month,"Danh sách nhân viên","Ngày công trong tháng","Điều chỉnh theo nhân viên","Chi tiết lương","Tổng hợp theo phòng ban"][page]}</h2>
  ${page===0?btn("nav","Xem tất cả →","link",4):report?"":'<input id="search" aria-label="Tìm nhân viên" placeholder="Tìm theo tên hoặc mã NV">'}</div>
- <div class="scroll"><table><thead><tr>${report?"":"<th>Nhân viên</th>"}${cols[page].map(k=>"<th>"+fields[k]+"</th>").join("")}${report?"":"<th></th>"}</tr></thead><tbody>${body}</tbody>
+ <div class="scroll"><table><thead><tr>${report?"":"<th>Nhân viên</th>"}${report?"":"<th></th>"}${cols[page].map(k=>"<th>"+fields[k]+"</th>").join("")}</tr></thead><tbody>${body}</tbody>
  ${report?`<tfoot><tr>${cols[5].map(k=>cell(k,k==="dept"?"Tổng cộng":totals[k])).join("")}</tr></tfoot>`:""}</table></div><p hidden id="empty" class="head">Không tìm thấy nhân viên.</p></section>`;
 }
 function render(){
+ period=year[month-1];
+ ({people,dirty,locked}=period);
+ $("#period").value=month;
+ $("#identity").textContent=manager()?"Quản lý":"Kế toán";
+ $("#session").innerHTML=$("#identity").textContent+btn("logout","Đăng xuất");
  rows=people.map(calculate);totals=aggregate(rows);
  groups=[...new Set(rows.map(r=>r.dept))].map(dept=>({dept,...aggregate(rows.filter(r=>r.dept===dept))})).sort((a,b)=>b.net-a.net);
  $("nav").innerHTML=names.map((s,i)=>btn("nav",icon(i)+s,page===i?"active":"",i)).join("");
  $("h1").textContent=names[page];
- $("#status").innerHTML="Tháng 12/2026 · Dữ liệu mẫu <b>● "+(locked?"Đã khóa sổ":dirty?"Chờ tính lại":"Kỳ đang mở")+"</b>";
+ $("#status").innerHTML="Tháng "+date()+" · Dữ liệu mẫu <b>● "+state(period)+"</b>";
  let controls="";
- if(page===1&&!locked)controls=btn("add","+ Thêm nhân viên","primary");
+ if(page===1&&editable())controls=btn("add","+ Thêm nhân viên","primary");
  if(page===0||page>=4){
   if(!dirty)controls=btn("csv",icon(6)+"Xuất CSV");
   if(page===0&&!dirty)controls+=btn("nav","Xem bảng lương →","primary",4);
-  if(page===4&&!locked&&!dirty)controls+=btn("lock","Khóa sổ");
+  if(page===4&&!locked&&!dirty){
+   if(manager()&&period.submitted)controls+=btn("return","Trả lại")+btn("lock","Duyệt và khóa sổ","primary");
+   if(!manager()&&!period.submitted)controls+=btn("submit","Gửi duyệt");
+  }
   if(page===5&&!dirty)controls+=btn("print","In báo cáo","primary");
-  if(!locked&&(page===4||dirty))controls+=btn("calc","Tính lương","primary");
- }else if(dirty)controls+=btn("calc","Tính lương","primary");
+  if(!manager()&&!locked&&!period.submitted&&(page===4||dirty))controls+=btn("calc","Tính lương","primary");
+ }else if(dirty&&!manager())controls+=btn("calc","Tính lương","primary");
  $("#tools").innerHTML=controls;
- $("#content").innerHTML=dirty&&(page===0||page>=4)?'<section class="head">Dữ liệu đã thay đổi. Chọn Tính lương để cập nhật báo cáo.</section>':(page===0?dashboard():"")+table();
+ const waiting=dirty&&(page===0||page>=4);
+ const hint=manager()?"Kế toán cần tính lại lương trước khi gửi duyệt.":"Chọn Tính lương để cập nhật báo cáo.";
+ const info=page===4&&!dirty&&!locked?'<section class="head">'+(period.submitted?"Đã gửi duyệt. Quản lý có thể duyệt hoặc trả lại để kế toán sửa.":manager()?"Đang chờ kế toán gửi duyệt.":"Sau khi đối chiếu, chọn Gửi duyệt để chuyển cho quản lý.")+'</section>':"";
+ $("#content").innerHTML=(waiting?'<section class="head">Dữ liệu đã thay đổi. '+hint+'</section>':(page===0?dashboard():"")+info+table())+([0,5].includes(page)?annual():"");
  if($("#search"))$("#search").oninput=e=>{
   const find=e.target.value.trim().toLowerCase();
   let count=0;
@@ -101,53 +146,83 @@ function modal(title,content,save,submit){
 }
 function edit(i){
  const adding=i===people.length;
- const r=adding?{code:"NV"+String(i+1).padStart(3,"0"),name:"",dept:"",salary:0,base:0,dep:0,standard:22,days:22,plus:0,minus:0}:people[i];
+ const r=adding?{code:"NV"+String(i+1).padStart(3,"0"),name:"",dept:"",office:"",title:"",salary:0,base:0,dep:0,standard:standards[month-1],days:standards[month-1],note:"Đủ công",meal:0,travel:0,responsibility:0,sales:0,project:0,bonus:0,advance:0,other:0}:people[i];
  const keys=editKeys[page];
  const inputs=keys.map(k=>{
   const days=["standard","days"].includes(k);
-  const attrs=typeof r[k]==="string"?'maxlength="55" pattern=".*\\S.*"':`type="number" min="${["salary","standard"].includes(k)?1:0}" max="${days?31:k==="dep"?30:99999999999}" step="${days?.5:1}"`;
+  const attrs=typeof r[k]==="string"?'maxlength="55" pattern=".*\\S.*"':`type="number" min="${["salary","standard"].includes(k)?1:0}" max="${days?new Date(2026,month,0).getDate():k==="dep"?30:99999999999}" step="${days?.5:1}"`;
   return `<label>${fields[k]}<input required name="${k}" value="${esc(r[k])}" ${attrs}></label>`;
  }).join("");
- modal(adding?"Thêm nhân viên":esc(r.name),`<small>${r.code} · Tháng 12/2026 · Đơn vị VND</small>`+inputs,"Lưu thay đổi",()=>{
+ modal(adding?"Thêm nhân viên":esc(r.name),`<small>${r.code} · Tháng ${date()} · Chỉ sửa kỳ này · Đơn vị VND</small>`+inputs,"Lưu thay đổi",()=>{
   const updated={...r},values=new FormData(form);
   for(const k of keys)updated[k]=typeof r[k]==="number"?Number(values.get(k)):values.get(k).trim();
   if(updated.days>updated.standard){$("#error").textContent="Công hưởng lương vượt công chuẩn.";return;}
-  people[i]=updated;dirty=true;dlg.close();render();toast("Đã lưu. Chọn Tính lương để cập nhật.");
+  if(page===2&&updated.days<updated.standard&&updated.note==="Đủ công")updated.note="Nghỉ việc riêng";
+  if(page===2&&updated.days===updated.standard&&["Nghỉ không lương","Nghỉ việc riêng"].includes(updated.note))updated.note="Đủ công";
+  people[i]=updated;period.dirty=true;dlg.close();render();toast(manager()?"Đã lưu. Chuyển sang kế toán để tính lương.":"Đã lưu. Chọn Tính lương để cập nhật.");
  });
 }
 function slip(r){
  const keys=["salary","earned","plus","gross","social","health","job","relief","taxable","tax","minus","net"];
- modal("Phiếu lương · 12/2026",`<h2>${esc(r.name)}</h2><p class="sub">${r.code} · ${esc(r.dept)} · ${locked?"Đã khóa":"Tạm tính"}</p>`+
- line("Công hưởng / Công chuẩn",n(r.days)+" / "+n(r.standard))+keys.map(k=>line(fields[k],money(r[k]),k==="net"?"total":"")).join(""),"In phiếu / Lưu PDF",()=>window.print());
+ modal("Phiếu lương · "+date(),`<h2>${esc(r.name)}</h2><p class="sub">${r.code} · ${esc(r.title)} · ${esc(r.dept)} · ${state(period)}</p>`+
+ line("Công hưởng / Công chuẩn",n(r.days)+" / "+n(r.standard))+keys.map(k=>{
+  const parts=k==="plus"?plusKeys:k==="minus"?minusKeys:[];
+  return line(fields[k],money(r[k]),k==="net"?"total":"")+parts.filter(a=>r[a]).map(a=>'<small>'+fields[a]+" · "+money(r[a])+'</small>').join(" &nbsp; ");
+ }).join(""),"In phiếu / Lưu PDF",()=>window.print());
 }
 function csv(){
  const report=page===5;
- const keys=report?cols[5]:["code","name","dept","standard","days","earned","plus","gross","social","health","job","tax","minus","net"];
+ const keys=report?cols[5]:["code","name","dept","title","office","standard","days","earned",...plusKeys,"plus","gross","social","health","job","tax",...minusKeys,"minus","net"];
  const quote=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
  const lines=[keys.map(k=>fields[k]||"Mã NV"),...(report?groups:rows).map(r=>keys.map(k=>r[k]))];
  const link=document.createElement("a");
  link.href=URL.createObjectURL(new Blob(["\uFEFF"+lines.map(l=>l.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
- link.download="LedgerPay-"+(report?"BaoCao":"BangLuong")+"-12-2026.csv";link.click();
+ link.download="LedgerPay-"+(report?"BaoCao":"BangLuong")+"-"+pad(month)+"-2026.csv";link.click();
  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
+
 document.addEventListener("click",e=>{
- const b=e.target.closest("[data-act]");if(!b)return;
+ const pick=e.target.closest("[data-user]");
+ if(pick){choose(pick.dataset.user);return;}
+ const b=e.target.closest("[data-act]");if(!role||!b)return;
  const i=Number(b.dataset.id);
  switch(b.dataset.act){
+  case "logout":logout();return;
+  case "month":selectMonth(i);return;
   case "nav":page=i;render();window.scrollTo(0,0);break;
-  case "reset":modal("Đặt lại mẫu","Khôi phục 8 nhân viên và bỏ các thay đổi trong phiên?","Khôi phục",()=>{people=sample();locked=dirty=false;page=0;dlg.close();render();});break;
+  case "reset":modal("Đặt lại mẫu","Khôi phục 20 nhân viên và bỏ các thay đổi của cả 12 tháng trong phiên?","Khôi phục",()=>{year=yearData();page=0;dlg.close();render();});break;
   case "close":dlg.close();break;
-  case "edit":if(!locked)edit(i);break;
-  case "add":if(!locked)edit(people.length);break;
+  case "view":{
+   const r=rows[i];
+   modal(esc(r.name),"<small>"+r.code+" · "+date()+"</small>"+editKeys[page].map(k=>line(fields[k],typeof r[k]==="number"?n(r[k]):esc(r[k]))).join(""),"Đã xem",()=>dlg.close());
+   break;
+  }
+  case "edit":if(editable())edit(i);break;
+  case "add":if(page===1&&editable())edit(people.length);break;
   case "calc":{
+   if(manager()||locked||period.submitted)return;
    const bad=people.map(calculate).find(r=>r.net<0);
    if(bad)return toast("Thực lĩnh âm ở "+bad.code+". Kiểm tra công và các khoản trừ.");
-   dirty=false;page=4;render();toast("Đã tính lương cho "+rows.length+" nhân viên.");break;
+   period.dirty=false;page=4;render();toast("Đã tính lương cho "+rows.length+" nhân viên.");break;
   }
-  case "slip":slip(rows[i]);break;
-  case "csv":csv();break;
-  case "print":window.print();break;
-  case "lock":modal("Khóa sổ tháng 12/2026","Sau khi khóa, bạn chỉ có thể xem và xuất dữ liệu cho đến khi đặt lại mẫu.","Khóa sổ",()=>{locked=true;dlg.close();render();});break;
+  case "slip":if(!dirty)slip(rows[i]);break;
+  case "csv":if(!dirty)csv();break;
+  case "print":if(!dirty)window.print();break;
+  case "submit":
+   if(manager()||locked||dirty||period.submitted)return;
+   modal("Gửi duyệt tháng "+date(),"Tạm dừng chỉnh sửa và chuyển bảng lương cho quản lý?","Gửi duyệt",()=>{
+    period.submitted=true;dlg.close();render();toast("Đăng xuất và chọn Quản lý để duyệt trong cùng tab.");
+   });break;
+  case "return":
+   if(manager()&&period.submitted&&!locked){period.submitted=false;render();toast("Đã trả lại kỳ lương cho kế toán.");}break;
+  case "lock":
+   if(!manager()||locked||dirty||!period.submitted)return;
+   modal("Duyệt tháng "+date(),rows.length+" nhân viên · Thực lĩnh "+money(totals.net)+". Kỳ đã khóa chỉ cho phép xem và xuất.","Duyệt và khóa sổ",()=>{
+    period.locked=true;period.submitted=false;dlg.close();render();
+   });break;
  }
 });
-render();
+$("#period").innerHTML=year.map((_,i)=>'<option value="'+(i+1)+'">Tháng '+pad(i+1)+'/2026</option>').join("");
+$("#period").onchange=e=>selectMonth(Number(e.target.value));
+$("#city").innerHTML=skyline();
+choose("ketoan");
