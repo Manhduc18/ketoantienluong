@@ -71,16 +71,34 @@ label{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:600}
 @media(max-width:700px){.charts{grid-template-columns:1fr}.metrics{grid-template-columns:1fr;gap:0;background:white;border-radius:14px;overflow:hidden}.panel{padding:12px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0}.panel div{display:flex;justify-content:space-between;align-items:center;width:100%}.panel b{font-size:16px}.hero{padding:20px}.hero svg{opacity:.28}.hero strong{font-size:30px}main{padding:16px}h1{font-size:24px}header{margin-bottom:16px}button{padding:10px 12px}th,td{padding:12px}.head{padding:15px}.pie{gap:14px}.legend{min-width:145px}.row{gap:4px}.head input{width:100%}#notice{width:max-content}input{font-size:16px}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:white;box-shadow:1px 0 var(--line)}.avatar{display:none}}
 @media print{aside,button,#tools,.mobile,#notice{display:none!important}main{margin:0;padding:0}body{background:white}.scroll{overflow:visible}th,td{padding:7px;font-size:10px}body:has(dialog[open]) main{display:none}dialog[open]{position:static;width:100%;max-height:none}dialog::backdrop{background:white}}
 
-#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 0 100%,#d9eee5,transparent 68%),#f4f8f7}
-.welcome{display:grid;grid-template-columns:1.04fr 1fr;width:min(960px,100%);box-shadow:0 22px 75px #053e3615;border:none;border-radius:22px}
-.intro{position:relative;background:linear-gradient(140deg,#003f38,#007360);color:white;padding:42px;isolation:isolate;overflow:hidden}
-.intro .brand{padding:0;color:white}.intro h1{margin:54px 0 8px;font-size:32px}.intro p{font-size:16px;max-width:320px;color:#d3ece6}
-.stats{display:flex;gap:34px;margin-top:32px}.stats b{font-size:24px}.stats small{display:block;color:#dcf8ee;font-weight:400}
-#city svg{position:absolute;bottom:0;right:0;width:100%;z-index:-1}
-#entry{padding:48px 45px}#entry h1{margin-top:8px}.label{font-weight:700;color:#007760;letter-spacing:1.3px;font-size:11px}
-.choices{display:flex;gap:10px;margin:22px 0 10px}.choices button{flex:1}.choices .selected{border-color:var(--green);background:#e7f6ed}
-#scope{font-size:13px;min-height:42px}#entry .primary{width:100%;margin:12px 0 18px}#invalid{color:#af3225}
-#identity{margin:24px 10px 0;color:#087766;font-weight:600}nav{margin-top:20px}
+#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#edf2f6}
+.welcome{display:grid;grid-template-columns: .94fr 1fr;width:min(872px,100%);box-shadow:0 16px 48px #132f4812;border:1px solid #dae3ea;border-radius:12px}
+.intro{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(155deg,#102940,#183e57 70%,#1c5262);color:white;padding:42px 38px}
+.intro .brand{padding:0;color:white;letter-spacing:-.6px}
+.intro .brand rect{fill:#078772}
+.product{font-size:clamp(24px,3vw,32px);line-height:1.3;font-weight:600;letter-spacing:-.8px;margin-top:68px}
+.product:before{content:"";display:block;width:38px;height:3px;background:#64d3b6;margin-bottom:18px}
+#city svg{position:absolute;bottom:0;right:0;width:124%;z-index:-1}
+#entry{padding:48px 50px;color:#172f46}
+#entry h1{font-size:26px;letter-spacing:-.6px}
+.choices{display:flex;margin:22px 0 24px;padding:4px;background:#edf2f5;border-radius:7px}
+.choices button{flex:1;padding:9px 4px;color:#506376;border:1px solid transparent;background:none;border-radius:5px}
+.choices button[aria-pressed=true]{background:white;border-color:#d7e2e8;box-shadow:0 1px 3px #15324412;color:#006653}
+#entry label{margin:18px 0;gap:7px}
+.field{position:relative;display:flex;align-items:center}
+.field svg{position:absolute;left:13px;color:#677d8e;pointer-events:none}
+.field input{width:100%;border:1px solid #cbd6df;border-radius:6px;padding:11px 12px 11px 41px;font-size:15px;font-weight:400}
+.field input:focus{outline:2px solid #00826930;border-color:var(--green)}
+#entry .primary{width:100%;margin-top:10px;padding:12px;border-radius:6px;font-size:15px}
+#invalid{color:#af3225}
+#workspace{color:#193247}
+#workspace section,#workspace .panel,#workspace .hero{border-radius:9px}
+#workspace button,#workspace input,#workspace select{border-radius:6px}
+#workspace .hero{background:linear-gradient(110deg,#132e46,#16435a 65%,#145460)}
+#workspace .hero svg{opacity:.6}
+#workspace th{background:#f1f5f8;color:#405669}
+#workspace footer button{font-size:13px;font-weight:500;color:#506376}
+#workspace nav button{padding-block:12px}
 .period,#session,.period label{display:flex;gap:12px;align-items:center}
 .period{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px;flex-wrap:wrap}
 .period label{margin:0}.period button,.period select{font:inherit;font-weight:600;background:white;padding:8px 12px;border:1px solid #d9e3df;border-radius:9px;color:var(--green)}
@@ -90,6 +108,12 @@ label{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:600}
 .annual .current i,.annual button:hover i{background:var(--green)}
 .annual .current{color:var(--green)}
 #content h2{overflow-wrap:anywhere}.row{overflow-wrap:anywhere}
-@media(max-width:970px){#identity{display:none}.period{padding-bottom:10px;margin-bottom:10px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}nav button{justify-content:center;font-size:13px;padding:8px 2px;white-space:normal}nav svg{display:none}}
-@media(max-width:760px){#login{padding:12px}.welcome{grid-template-columns:1fr;max-width:480px}.intro{padding:20px 24px}.intro h1,.intro p{display:none}.stats{margin-top:12px;gap:22px}.stats b{font-size:19px}#city svg{width:56%;opacity:.35}#entry{padding:24px}#scope{min-height:0}#entry input{width:100%}.period label{font-size:0;gap:0}.period select{font-size:14px}.period,#session{gap:6px}.annual{padding:12px;gap:3px}.annual button{font-size:11px}.pie{min-height:0}}
+@media(max-width:970px){.period{padding-bottom:10px;margin-bottom:10px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}nav button{justify-content:center;font-size:13px;padding:8px 2px;white-space:normal}nav svg{display:none}}
+@media(max-width:760px){
+ #login{padding:16px}.welcome{grid-template-columns:1fr;max-width:430px}
+ .intro{padding:24px}.product{font-size:18px;margin-top:12px;letter-spacing:0}.product:before{display:none}
+ #city svg{width:58%;opacity:.45}
+ #entry{padding:26px 24px 32px}#entry h1{font-size:22px}.field input{font-size:16px}
+ .choices{margin:16px 0 20px}.choices button{gap:5px}
+ .period label{font-size:0;gap:0}.period select{font-size:14px}.period,#session{gap:6px}.annual{padding:12px;gap:3px}.annual button{font-size:11px}.pie{min-height:0}}
 @media print{.period,.annual,#identity{display:none}section{break-inside:avoid}}
