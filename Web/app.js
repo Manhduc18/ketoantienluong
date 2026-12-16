@@ -27,8 +27,7 @@ const state=p=>p.locked?"Đã khóa sổ":p.submitted?"Chờ duyệt":p.dirty?"C
 const entry=$("#entry");
 function choose(user){
  entry.elements.user.value=user;entry.elements.pass.value="Demo2026";
- document.querySelectorAll("[data-user]").forEach(b=>b.classList.toggle("selected",b.dataset.user===user));
- $("#scope").textContent=user==="quanly"?"Quản lý hồ sơ, xem báo cáo, duyệt hoặc trả lại bảng lương.":"Ghi công, nhập phụ cấp và khấu trừ, tính lương và gửi duyệt.";
+ document.querySelectorAll("[data-user]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.user===user)));
  $("#invalid").textContent="";
 }
 entry.onsubmit=e=>{
@@ -106,13 +105,12 @@ function render(){
  period=year[month-1];
  ({people,dirty,locked}=period);
  $("#period").value=month;
- $("#identity").textContent=manager()?"Quản lý":"Kế toán";
- $("#session").innerHTML=$("#identity").textContent+btn("logout","Đăng xuất");
+ $("#session").innerHTML=(manager()?"Quản lý":"Kế toán")+btn("logout","Đăng xuất");
  rows=people.map(calculate);totals=aggregate(rows);
  groups=[...new Set(rows.map(r=>r.dept))].map(dept=>({dept,...aggregate(rows.filter(r=>r.dept===dept))})).sort((a,b)=>b.net-a.net);
  $("nav").innerHTML=names.map((s,i)=>btn("nav",icon(i)+s,page===i?"active":"",i)).join("");
- $("h1").textContent=names[page];
- $("#status").innerHTML="Tháng "+date()+" · Dữ liệu mẫu <b>● "+state(period)+"</b>";
+ $("#workspace h1").textContent=names[page];
+ $("#status").innerHTML="Tháng "+date()+" <b>● "+state(period)+"</b>";
  let controls="";
  if(page===1&&editable())controls=btn("add","+ Thêm nhân viên","primary");
  if(page===0||page>=4){
@@ -190,7 +188,7 @@ document.addEventListener("click",e=>{
   case "logout":logout();return;
   case "month":selectMonth(i);return;
   case "nav":page=i;render();window.scrollTo(0,0);break;
-  case "reset":modal("Đặt lại mẫu","Khôi phục 20 nhân viên và bỏ các thay đổi của cả 12 tháng trong phiên?","Khôi phục",()=>{year=yearData();page=0;dlg.close();render();});break;
+  case "reset":modal("Khôi phục dữ liệu","Bỏ tất cả thay đổi trong phiên và khôi phục dữ liệu ban đầu của cả năm?","Khôi phục",()=>{year=yearData();page=0;dlg.close();render();});break;
   case "close":dlg.close();break;
   case "view":{
    const r=rows[i];
@@ -211,7 +209,7 @@ document.addEventListener("click",e=>{
   case "submit":
    if(manager()||locked||dirty||period.submitted)return;
    modal("Gửi duyệt tháng "+date(),"Tạm dừng chỉnh sửa và chuyển bảng lương cho quản lý?","Gửi duyệt",()=>{
-    period.submitted=true;dlg.close();render();toast("Đăng xuất và chọn Quản lý để duyệt trong cùng tab.");
+    period.submitted=true;dlg.close();render();toast("Đã chuyển bảng lương cho quản lý.");
    });break;
   case "return":
    if(manager()&&period.submitted&&!locked){period.submitted=false;render();toast("Đã trả lại kỳ lương cho kế toán.");}break;
@@ -224,5 +222,5 @@ document.addEventListener("click",e=>{
 });
 $("#period").innerHTML=year.map((_,i)=>'<option value="'+(i+1)+'">Tháng '+pad(i+1)+'/2026</option>').join("");
 $("#period").onchange=e=>selectMonth(Number(e.target.value));
-$("#city").innerHTML=skyline();
+$("#city").innerHTML=skyline().replace("#096657","#153852").replace("#c3f7cd","#80d6c9").replace("#a6e6ca","#86b8c7");
 choose("ketoan");

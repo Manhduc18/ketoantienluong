@@ -17,7 +17,7 @@ Chọn **Kế toán** hoặc **Quản lý** trên màn hình đăng nhập để
 
 Bản web có 20 nhân viên giả lập tại 3 chi nhánh, 6 phòng ban và 12 kỳ năm 2026. Dữ liệu mẫu bao gồm nghỉ không lương, tăng lương, hoa hồng, thưởng dự án, thưởng lễ Tết, phụ cấp và tạm ứng. Các khoản cộng trong mô hình đều tính vào thu nhập chịu thuế. Tiền ăn là khoản nhập theo tháng, cần chỉnh riêng khi sửa công.
 
-Đăng nhập và phân quyền trên web chỉ mô phỏng quy trình trong trình duyệt. Tải lại trang hoặc chọn **Đặt lại mẫu** sẽ xóa thay đổi của cả năm. Dữ liệu không đồng bộ giữa các thiết bị. Không dùng thông tin thật.
+Đăng nhập và phân quyền trên web chỉ mô phỏng quy trình trong trình duyệt. Tải lại trang hoặc chọn **Khôi phục dữ liệu** sẽ xóa thay đổi của cả năm. Dữ liệu không đồng bộ giữa các thiết bị. Không dùng thông tin thật.
 
 [Mã nguồn web](Web) chạy bằng HTML, CSS và JavaScript. GitHub Pages phục vụ các tệp này từ thư mục gốc của nhánh `gh-pages`. Bản desktop đầy đủ sử dụng C#, WinForms, ADO.NET và SQL Server.
 
