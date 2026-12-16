@@ -1,5 +1,13 @@
 # LedgerPay · Kế toán tiền lương
 
+## [Mở demo trực tuyến trên máy tính hoặc điện thoại →](https://manhduc18.github.io/ketoantienluong/)
+
+Không cần cài đặt hay đăng nhập. Thử sửa công của NV001 từ 22 xuống 21 ngày, chọn **Tính lương** rồi mở **Phiếu lương**. Thực lĩnh sẽ đổi từ 22.840.000 đ thành 21.803.636 đ.
+
+Bản web mô phỏng kỳ 12/2026 với 8 nhân viên và 4 phòng ban. Trên điện thoại, vuốt ngang thanh điều hướng và bảng để xem thêm. Dữ liệu chỉ nằm trong bộ nhớ trình duyệt. Tải lại trang để bắt đầu lại. Vui lòng dùng thông tin giả lập.
+
+[Mã nguồn web](Web) chạy bằng HTML, CSS và JavaScript. GitHub Pages phục vụ các tệp này từ thư mục gốc của nhánh `gh-pages`. Bản desktop đầy đủ sử dụng C#, WinForms, ADO.NET và SQL Server.
+
 ## [⬇ Tải bản demo Windows có sẵn dữ liệu mẫu (.zip)](https://github.com/Manhduc18/ketoantienluong/raw/refs/heads/main/Demo/LedgerPay-Demo.zip)
 
 **Giải nén → mở `LedgerPay-Demo.exe`** trên Windows có .NET Framework 4.8 trở lên. Không cần đăng nhập, cài SQL Server hay Visual Studio.
