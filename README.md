@@ -11,9 +11,11 @@ Chọn **Kế toán** hoặc **Quản lý** trên màn hình đăng nhập để
 
 **Thử quy trình duyệt lương trong một tab**
 
-1. Đăng nhập Kế toán, chọn tháng 12/2026, mở Chấm công và đổi NV001 từ 22 xuống 21 công. Kiểm tra các khoản phát sinh, chọn **Tính lương** rồi **Gửi duyệt**.
+1. Đăng nhập Kế toán, chọn tháng 12/2026, mở **Chấm công → NV001 → Chỉnh sửa → Thêm ngày**. Chọn ngày 10/12, nghỉ không lương cả ngày, nhập lý do và lưu. Công hưởng lương sẽ giảm từ 22 xuống 21. Kiểm tra các khoản phát sinh, chọn **Tính lương** rồi **Gửi duyệt**.
 2. Đăng xuất, chọn Quản lý trong cùng tab. Mở **Bảng lương** và xem phiếu trước khi chọn **Trả lại** hoặc **Duyệt và khóa sổ**.
 3. Chọn tháng khác ở đầu trang hoặc nhấn một cột trong biểu đồ năm để đối chiếu. Mỗi kỳ có hồ sơ và trạng thái riêng. Các chỉnh sửa chỉ áp dụng cho tháng đang chọn.
+
+Nhật ký chấm công ghi một bản ghi mỗi ngày từ thứ Hai đến thứ Sáu. Giờ vào làm quy ước là 08:00. Đi muộn chỉ ghi số phút. Nghỉ có lương giữ nguyên công, nghỉ không lương trừ 0,5 hoặc 1 công. Có thể lọc theo loại và tìm theo lý do.
 
 Bản web có 20 nhân viên giả lập tại 3 chi nhánh, 6 phòng ban và 12 kỳ năm 2026. Dữ liệu mẫu bao gồm nghỉ không lương, tăng lương, hoa hồng, thưởng dự án, thưởng lễ Tết, phụ cấp và tạm ứng. Các khoản cộng trong mô hình đều tính vào thu nhập chịu thuế. Tiền ăn là khoản nhập theo tháng, cần chỉnh riêng khi sửa công.
 

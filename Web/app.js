@@ -82,9 +82,10 @@ function dashboard(){
  <section><h2>Cơ cấu thu nhập</h2><div class="pie"><div class="donut" style="background:conic-gradient(${stops.join(",")})"><div><b>${percent("net")}</b><small>Thực lĩnh</small></div></div><div class="legend">${parts.map(([label,k],i)=>line(`<i class="dot" style="background:${colors[i]}"></i>${label}`,percent(k))).join("")}</div></div></section></div>`;
 }
 const fields={title:"Chức vụ",office:"Chi nhánh",note:"Ghi chú",meal:"Ăn trưa",travel:"Đi lại",responsibility:"Trách nhiệm",sales:"Hoa hồng",project:"Thưởng dự án",bonus:"Thưởng dịp lễ, Tết và cuối năm",advance:"Tạm ứng",other:"Khấu trừ khác",name:"Họ và tên",dept:"Phòng ban",salary:"Lương tháng",base:"Căn cứ bảo hiểm",dep:"Người phụ thuộc",standard:"Công chuẩn",days:"Công hưởng lương",plus:"Phụ cấp & thưởng",minus:"Khấu trừ",earned:"Lương theo công",gross:"Thu nhập",social:"BHXH",health:"BHYT",job:"BHTN",insurance:"Bảo hiểm",tax:"Thuế TNCN",net:"Thực lĩnh",count:"Số NV",relief:"Giảm trừ gia cảnh",taxable:"Thu nhập tính thuế"};
-const editKeys=[[],["name","dept","title","office","salary","base","dep"],["standard","days","note"],[...plusKeys,...minusKeys]];
-const cols=[["dept","gross","insurance","tax","net"],editKeys[1].slice(1),["dept","standard","days","note"],["plus","minus","meal","travel","responsibility","sales","project","bonus","advance","other"],["net","gross","insurance","tax","minus"],["dept","count","gross","social","health","job","tax","minus","net"]];
+const editKeys=[[],["name","dept","title","office","salary","base","dep"],[],[...plusKeys,...minusKeys]];
+const cols=[["dept","gross","insurance","tax","net"],editKeys[1].slice(1),[],["plus","minus","meal","travel","responsibility","sales","project","bonus","advance","other"],["net","gross","insurance","tax","minus"],["dept","count","gross","social","health","job","tax","minus","net"]];
 function table(){
+ if(page===2)return attendanceTable();
  const report=page===5,slip=page===4||page===0;
  const cell=(key,v)=>`<td class="${key==="net"?"money":""}">${typeof v==="number"?n(v):esc(v)}</td>`;
  const body=(report?groups:rows).map((r,i)=>{
@@ -128,11 +129,16 @@ function render(){
  const hint=manager()?"Kế toán cần tính lại lương trước khi gửi duyệt.":"Chọn Tính lương để cập nhật báo cáo.";
  const info=page===4&&!dirty&&!locked?'<section class="head">'+(period.submitted?"Đã gửi duyệt. Quản lý có thể duyệt hoặc trả lại để kế toán sửa.":manager()?"Đang chờ kế toán gửi duyệt.":"Sau khi đối chiếu, chọn Gửi duyệt để chuyển cho quản lý.")+'</section>':"";
  $("#content").innerHTML=(waiting?'<section class="head">Dữ liệu đã thay đổi. '+hint+'</section>':(page===0?dashboard():"")+info+table())+([0,5].includes(page)?annual():"");
- if($("#search"))$("#search").oninput=e=>{
-  const find=e.target.value.trim().toLowerCase();
+ if($("#kind"))$("#kind").onchange=()=>$("#search").oninput();
+ if($("#search"))$("#search").oninput=()=>{
+  const find=$("#search").value.trim().toLowerCase();
+  const kind=$("#kind")?.value;
   let count=0;
   document.querySelectorAll("tbody tr").forEach((tr,i)=>{
-   tr.hidden=!(rows[i].name+" "+rows[i].code).toLowerCase().includes(find);
+   const r=rows[i];
+   const match=!kind||(kind==="none"?!r.events.length:r.events.some(e=>e.kind===kind));
+   const text=[r.name,r.code,...(page===2?r.events.map(e=>e.reason):[])].join(" ");
+   tr.hidden=!match||!text.toLowerCase().includes(find);
    if(!tr.hidden)count++;
   });
   $("#empty").hidden=count>0;
@@ -144,7 +150,7 @@ function modal(title,content,save,submit){
 }
 function edit(i){
  const adding=i===people.length;
- const r=adding?{code:"NV"+String(i+1).padStart(3,"0"),name:"",dept:"",office:"",title:"",salary:0,base:0,dep:0,standard:standards[month-1],days:standards[month-1],note:"Đủ công",meal:0,travel:0,responsibility:0,sales:0,project:0,bonus:0,advance:0,other:0}:people[i];
+ const r=adding?{code:"NV"+String(i+1).padStart(3,"0"),name:"",dept:"",office:"",title:"",salary:0,base:0,dep:0,standard:standards[month-1],days:standards[month-1],events:[],meal:0,travel:0,responsibility:0,sales:0,project:0,bonus:0,advance:0,other:0}:people[i];
  const keys=editKeys[page];
  const inputs=keys.map(k=>{
   const days=["standard","days"].includes(k);
@@ -155,8 +161,6 @@ function edit(i){
   const updated={...r},values=new FormData(form);
   for(const k of keys)updated[k]=typeof r[k]==="number"?Number(values.get(k)):values.get(k).trim();
   if(updated.days>updated.standard){$("#error").textContent="Công hưởng lương vượt công chuẩn.";return;}
-  if(page===2&&updated.days<updated.standard&&updated.note==="Đủ công")updated.note="Nghỉ việc riêng";
-  if(page===2&&updated.days===updated.standard&&["Nghỉ không lương","Nghỉ việc riêng"].includes(updated.note))updated.note="Đủ công";
   people[i]=updated;period.dirty=true;dlg.close();render();toast(manager()?"Đã lưu. Chuyển sang kế toán để tính lương.":"Đã lưu. Chọn Tính lương để cập nhật.");
  });
 }
@@ -191,11 +195,12 @@ document.addEventListener("click",e=>{
   case "reset":modal("Khôi phục dữ liệu","Bỏ tất cả thay đổi trong phiên và khôi phục dữ liệu ban đầu của cả năm?","Khôi phục",()=>{year=yearData();page=0;dlg.close();render();});break;
   case "close":dlg.close();break;
   case "view":{
+   if(page===2){attendanceDialog(i);break;}
    const r=rows[i];
    modal(esc(r.name),"<small>"+r.code+" · "+date()+"</small>"+editKeys[page].map(k=>line(fields[k],typeof r[k]==="number"?n(r[k]):esc(r[k]))).join(""),"Đã xem",()=>dlg.close());
    break;
   }
-  case "edit":if(editable())edit(i);break;
+  case "edit":if(editable()){if(page===2)attendanceDialog(i);else edit(i);}break;
   case "add":if(page===1&&editable())edit(people.length);break;
   case "calc":{
    if(manager()||locked||period.submitted)return;

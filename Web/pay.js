@@ -23,6 +23,59 @@ const seed=[
  ["Trịnh Minh Quân","Kinh doanh","Giám đốc kinh doanh",70,44,2,"Hà Nội"]
 ];
 const standards=[22,20,22,22,21,22,23,21,22,22,21,22];
+
+// One attendance record per date. Only unpaid absence reduces paid days.
+function workDates(month){
+ const dates=[];
+ for(let d=1;d<=new Date(2026,month,0).getDate();d++){
+  const weekday=new Date(2026,month-1,d).getDay();
+  if(weekday!==0&&weekday!==6)dates.push(d);
+ }
+ return dates;
+}
+function attendanceSummary(standard,events){
+ let unpaid=0,paid=0,minutes=0,late=0;
+ for(const event of events){
+  const amount=event.part==="full"?1:0.5;
+  if(event.kind==="unpaid")unpaid+=amount;
+  if(event.kind==="paid")paid+=amount;
+  if(event.kind==="late"){
+   const [h,m]=event.arrival.split(":").map(Number);
+   minutes+=h*60+m-480;
+   late++;
+  }
+ }
+ return {days:standard-unpaid,unpaid,paid,minutes,late};
+}
+function attendanceError(month,standard,events){
+ const used=new Set(),dates=workDates(month);
+ for(const e of events){
+  if(!dates.includes(e.day))return "Chọn ngày làm việc trong tháng.";
+  if(used.has(e.day))return "Ngày "+e.day+" đã có bản ghi. Vui lòng chọn ngày khác.";
+  used.add(e.day);
+  if(!e.reason.trim())return "Cần ghi lý do cho từng ngày.";
+  if(e.kind==="late"&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(e.arrival)||e.arrival<="08:00"))
+   return "Giờ đến muộn phải sau 08:00.";
+ }
+ if(events.length>standard)return "Số ngày có ghi nhận vượt công chuẩn.";
+ return "";
+}
+function exampleEvents(month,i,leave){
+ const dates=workDates(month).filter(d=>d!==1&&!(month===2&&d>=16&&d<=20));
+ const events=[];
+ const index=i*7+month*11;
+ const take=()=>dates.splice((index+events.length*7)%dates.length,1)[0];
+ const absences=["Đưa người thân đi khám","Chuyển nhà","Giải quyết thủ tục hành chính","Về quê giải quyết việc gia đình","Sửa chữa nhà","Chăm con ốm"];
+ const delays=["Xe bị thủng lốp","Ùn tắc trên đường đi làm","Xe buýt đến trễ","Mưa lớn, đường ngập","Đưa con đến trường","Xe gặp sự cố"];
+ for(let k=0;k<leave;k++)events.push({day:take(),kind:"unpaid",part:leave===0.5?(index%2?"am":"pm"):"full",reason:absences[index%absences.length]});
+ if((i+month)%4===0)events.push({day:take(),kind:"paid",part:index%3?"full":"pm",reason:["Nghỉ phép năm để khám sức khỏe","Nghỉ phép về thăm gia đình","Nghỉ phép để dự lễ tốt nghiệp"][index%3]});
+ const times=(i+month)%9===0?2:(i*2+month)%5<2?1:0;
+ for(let k=0;k<times;k++){
+  const minutes=5+(i*13+month*7+k*11)%39;
+  events.push({day:take(),kind:"late",arrival:"08:"+String(minutes).padStart(2,"0"),reason:delays[(i+month*3+k)%delays.length]});
+ }
+ return events.sort((a,b)=>a.day-b.day);
+}
 function sample(month){
  const standard=standards[month-1];
  return seed.map(([name,dept,title,s,b,dep,office],i)=>{
@@ -30,7 +83,8 @@ function sample(month){
   const pattern=(i*7+month*3+i*month)%17;
   let leave=pattern===0?2:pattern<=2?1:pattern<=5?.5:0;
   if(month===12&&i<8)leave=[0,0,.5,0,2,0,0,0][i];
-  const days=standard-leave;
+  const events=exampleEvents(month,i,leave);
+  const {days}=attendanceSummary(standard,events);
   const meal=Math.round(days*35000),travel=office==="TP.HCM"?550000:office==="Hà Nội"?400000:300000;
   const responsibility=/Trưởng|Giám|Quản/.test(title)?1500000:0;
   const sales=dept==="Kinh doanh"?(4+(month*7+i*3)%18)*350000:0;
@@ -40,7 +94,7 @@ function sample(month){
   const other=(i*5+month)%9===0?250000:0;
   return {code:"NV"+String(i+1).padStart(3,"0"),name,dept,title,office,salary,base:b*1e6,dep,standard,days,
    meal,travel,responsibility,sales,project,bonus,advance,other,
-   note:leave?(pattern%2?"Nghỉ việc riêng":"Nghỉ không lương"):"Đủ công"};
+   events};
  });
 }
 function yearData(){
