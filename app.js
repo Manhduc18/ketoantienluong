@@ -178,13 +178,30 @@ function edit(i){
   people[i]=updated;period.dirty=true;dlg.close();render();toast(manager()?"Đã lưu. Chuyển sang kế toán để tính lương.":"Đã lưu. Chọn Tính lương để cập nhật.");
  });
 }
+function approvalMark(){
+ const decision=lastFor(month);
+ if(!period.locked||decision?.action!=="lock")return "";
+ return `<div class="approval-mark">
+   <div><strong class="approved">ĐÃ PHÊ DUYỆT</strong>
+    <small>${stamp(decision.created)} · Giờ Việt Nam</small>
+    <small>Mã duyệt LP-2026${pad(month)}-${String(decision.rev).padStart(3,"0")}</small>
+   </div>
+   <div class="signature"><b>Quản lý</b>
+    <svg viewBox="0 0 155 55" width="132" height="46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <path stroke-width="2.1" d="M8 30C22 29 50 5 40 5S24 35 12 40C26 33 40 42 54 31M47 36Q78 -4 67 12L52 45M47 25C63 4 104 6 77 23Q70 28 58 28M68 35C88 14 62 41 83 31S85 39 102 29Q95 38 123 27"/>
+     <path stroke-width="1.3" d="M22 49Q77 36 148 35L74 42"/>
+    </svg><small>Chữ ký mô phỏng</small>
+   </div>
+  </div>`;
+}
 function slip(r){
  const keys=["salary","earned","plus","gross","social","health","job","relief","taxable","tax","minus","net"];
- modal("Phiếu lương · "+date(),`<h2>${esc(r.name)}</h2><p class="sub">${r.code} · ${esc(r.title)} · ${esc(r.dept)} · ${state(period)}</p>`+
+ modal("Phiếu lương · "+date(),`<div class="payslip"><h2>${esc(r.name)}</h2><p class="sub">${r.code} · ${esc(r.title)} · ${esc(r.dept)} · ${state(period)}</p>`+
  line("Công hưởng / Công chuẩn",n(r.days)+" / "+n(r.standard))+keys.map(k=>{
   const parts=k==="plus"?plusKeys:k==="minus"?minusKeys:[];
   return line(fields[k],money(r[k]),k==="net"?"total":"")+parts.filter(a=>r[a]).map(a=>'<small>'+fields[a]+" · "+money(r[a])+'</small>').join(" &nbsp; ");
- }).join(""),"In phiếu / Lưu PDF",()=>window.print());
+ }).join("")+approvalMark()+"</div>","In phiếu / Lưu PDF",()=>window.print());
+ dlg.scrollTop=0;
 }
 function csv(){
  const report=page===5;
