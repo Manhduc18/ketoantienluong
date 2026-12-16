@@ -166,3 +166,21 @@ details summary{cursor:pointer;font-weight:600;color:var(--green)}
 button:disabled{opacity:.5;cursor:default}#invite{width:100%}
 @media(max-width:970px){nav button:last-child{grid-column:1/-1}.period{gap:10px}#session{gap:8px}.period button{padding:7px}}
 @media print{.queue{display:none}}
+dialog:has(.payslip){width:min(600px,95vw);border-radius:12px}
+.payslip .row{margin-top:9px;font-size:14px}
+.payslip .total{font-size:18px;margin-top:16px}
+.approval-mark{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;break-inside:avoid}
+.approved{display:inline-block;color:#a42c36;letter-spacing:1px;border:3px double currentColor;padding:6px 12px;margin-bottom:6px;font-size:15px;border-radius:4px}
+.approval-mark small{display:block;font-size:12px;margin-top:2px}
+.signature{text-align:center;padding:0 8px}
+.signature svg{display:block;color:#184d97;margin:auto}
+@media(max-width:465px){.approval-mark{justify-content:center;text-align:center}.payslip .row{font-size:13px}}
+@media print{
+ dialog[open]:has(.payslip){max-width:none;width:100%;height:auto;overflow:visible;margin:0;padding:13mm 14mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ dialog:has(.payslip) .head{border-bottom:2px solid #006653;margin-bottom:14px}
+ dialog:has(.payslip) .head::after{content:"LedgerPay";font-weight:700;color:#006653}
+ .payslip .row{margin-top:14px;font-size:11pt}
+ .payslip .total{font-size:14pt}
+ .approval-mark{justify-content:space-between;text-align:left;flex-wrap:nowrap}
+ .payslip .signature{text-align:center}
+}
