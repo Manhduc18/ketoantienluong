@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.mdf
+*.ldf
+*.bak
+*.csv
+.dotnet-local/
+dist/
