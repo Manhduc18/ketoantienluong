@@ -9,7 +9,17 @@ Chọn **Kế toán** hoặc **Quản lý** trên màn hình đăng nhập để
 | Kế toán | `ketoan` | `Demo2026` | Ghi công, chỉnh phụ cấp và khấu trừ, tính lương, gửi duyệt |
 | Quản lý | `quanly` | `Demo2026` | Thêm và sửa hồ sơ, xem báo cáo, trả lại hoặc duyệt và khóa sổ |
 
-**Thử quy trình duyệt lương trong một tab**
+### Duyệt lương trên hai thiết bị
+
+1. Trên máy kế toán, chọn **Kết nối hai máy → Tạo phòng** hoặc [tạo phòng LedgerPay trực tiếp](https://ledgerpay-sync-manhduc18.noisy-charm-5840.chatgpt.site/#create). Phòng mới bắt đầu từ dữ liệu giả lập, nên tạo phòng trước khi nhập liệu.
+2. Chọn **Sao chép liên kết** và gửi riêng cho quản lý. Có thể lấy lại tại **Liên kết quản lý** trong tab tạo phòng. Giữ tab của kế toán và chỉ gửi liên kết dành cho quản lý.
+3. Máy quản lý mở liên kết để vào **Phê duyệt**. Kế toán kiểm tra chấm công, tính lương rồi chọn **Gửi duyệt** từ Bảng lương hoặc Báo cáo. Nhập nội dung trình duyệt và xác nhận.
+4. Quản lý chọn **Xem phiếu → Mở bảng lương**. Đối chiếu công, thu nhập, bảo hiểm, thuế, thực lĩnh rồi **Duyệt và khóa sổ** hoặc **Trả lại** kèm lý do. Kế toán nhận phản hồi trong ứng dụng và có thể gửi lại sau khi sửa.
+5. Chuông thông báo và nhật ký phê duyệt cập nhật khoảng 6 giây một lần khi mở phòng. Đóng hộp thoại hoặc chọn **Làm mới** trong Phê duyệt để nhận thay đổi mới. Mỗi lần gửi có một bản ghi riêng kèm số tiền và thời gian Việt Nam.
+
+**Giới hạn của phòng** — Liên kết cấp quyền theo vai trò trong 24 giờ kể từ khi tạo, tối đa 100 lượt gửi và xử lý. Bất kỳ ai có liên kết đều dùng được quyền tương ứng. Không đưa liên kết phòng vào CV, chỉ chia sẻ trang chủ. Chỉ sử dụng dữ liệu giả lập. Máy chủ lưu phiếu đã gửi, phản hồi và bản chụp bảng lương. Bản nháp chưa gửi nằm trên máy kế toán và mất khi tải lại. Hồ sơ nhân viên cố định trong phòng hai máy. Không gửi thông báo qua email.
+
+### Thử quy trình duyệt lương trong một tab
 
 1. Đăng nhập Kế toán, chọn tháng 12/2026, mở **Chấm công → NV001 → Chỉnh sửa → Thêm ngày**. Chọn ngày 10/12, nghỉ không lương cả ngày, nhập lý do và lưu. Công hưởng lương sẽ giảm từ 22 xuống 21. Kiểm tra các khoản phát sinh, chọn **Tính lương** rồi **Gửi duyệt**.
 2. Đăng xuất, chọn Quản lý trong cùng tab. Mở **Bảng lương** và xem phiếu trước khi chọn **Trả lại** hoặc **Duyệt và khóa sổ**.
@@ -19,7 +29,9 @@ Nhật ký chấm công ghi một bản ghi mỗi ngày từ thứ Hai đến th
 
 Bản web có 20 nhân viên giả lập tại 3 chi nhánh, 6 phòng ban và 12 kỳ năm 2026. Dữ liệu mẫu bao gồm nghỉ không lương, tăng lương, hoa hồng, thưởng dự án, thưởng lễ Tết, phụ cấp và tạm ứng. Các khoản cộng trong mô hình đều tính vào thu nhập chịu thuế. Tiền ăn là khoản nhập theo tháng, cần chỉnh riêng khi sửa công.
 
-Đăng nhập và phân quyền trên web chỉ mô phỏng quy trình trong trình duyệt. Tải lại trang hoặc chọn **Khôi phục dữ liệu** sẽ xóa thay đổi của cả năm. Dữ liệu không đồng bộ giữa các thiết bị. Không dùng thông tin thật.
+Ngoài phòng hai máy, đăng nhập và phân quyền chỉ mô phỏng trong trình duyệt. Tải lại trang hoặc chọn **Khôi phục dữ liệu** sẽ xóa thay đổi của cả năm trong tab này. Không dùng thông tin thật.
+
+[Dịch vụ phê duyệt](Sync) dùng Worker và D1. Máy chủ xác định vai trò qua liên kết phòng, tính lại số tiền và kiểm tra phiên bản trước khi ghi quyết định. Nhật ký ghi các lần gửi, trả lại và phê duyệt, không theo dõi từng lần nhập bản nháp.
 
 [Mã nguồn web](Web) chạy bằng HTML, CSS và JavaScript. GitHub Pages phục vụ các tệp này từ thư mục gốc của nhánh `gh-pages`. Bản desktop đầy đủ sử dụng C#, WinForms, ADO.NET và SQL Server.
 
