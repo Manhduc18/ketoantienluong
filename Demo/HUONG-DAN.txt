@@ -1,0 +1,14 @@
+LEDGERPAY   |   BẢN DEMO WINDOWS
+Yêu cầu Windows có .NET Framework 4.8 hoặc mới hơn.
+Giải nén toàn bộ thư mục, mở LedgerPay-Demo.exe. Không cần đăng nhập hay cài SQL Server.
+
+TRẢI NGHIỆM TRONG 2 PHÚT
+1. Tổng quan tháng 12/2026 có 8 nhân viên, 4 phòng ban và tổng thực lĩnh 178.048.613 đ.
+2. Chấm công > chọn NV001 > Ghi công > sửa Công hưởng lương từ 22 thành 21 > Lưu thay đổi.
+3. Bảng lương > Tính lương. Chọn NV001 > In phiếu để xem trước nếu máy có máy in.
+4. Xem Báo cáo hoặc Xuất CSV. Thử Khóa sổ trong Bảng lương.
+5. Chọn Đặt lại mẫu hoặc đóng và mở lại để khôi phục dữ liệu ban đầu.
+
+Dữ liệu giả lập trong bộ nhớ, giới hạn một kỳ. Tệp CSV và bản in do bạn xuất vẫn được giữ.
+Bản đầy đủ có lưu dữ liệu SQL Server, phân quyền và tính lương bằng stored procedure.
+Mã nguồn tại https://github.com/Manhduc18/ketoantienluong

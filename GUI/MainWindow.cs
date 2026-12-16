@@ -41,7 +41,15 @@ internal sealed partial class MainWindow:Form
         }
         var who=TextAt(rail,session.Login+"\n"+session.Role,24,rail.Height-136,179,62,10,true,Color.White);
         who.Anchor=AnchorStyles.Bottom|AnchorStyles.Left;
+#if DEMO
+        Text="LedgerPay   •   DEMO   /   Dữ liệu được đặt lại khi mở lại ứng dụng";
+        month.Enabled=false;
+        var logout=ActionAt(rail,"Đặt lại mẫu",19,rail.Height-62,180,()=>{
+            if(Confirm("Bỏ thay đổi và khôi phục 8 nhân viên mẫu?")){Logout=true;Close();}
+        });
+#else
         var logout=ActionAt(rail,"Đăng xuất",19,rail.Height-62,180,()=>{Logout=true;Close();});
+#endif
         logout.Anchor=who.Anchor;logout.BackColor=Color.FromArgb(38,62,89);
         month.Value=start??DateTime.Today; month.ValueChanged+=(_,__)=>Run(()=>ShowPage(page));
         ShowPage(0);
@@ -109,9 +117,12 @@ internal sealed partial class MainWindow:Form
                 ActionAt(body,title,x,top,width,action,main);x+=width+9;
             }
             if(page==0){
+#if !DEMO
                 if(service.Admin && service.Read(1,Period).Rows.Count==0)
                     Cmd("Tạo dữ liệu mẫu",170,()=>{if(Confirm("Thêm 8 hồ sơ giả lập, chấm công và tính lương tháng "+Period.ToString("MM/yyyy")+"?")){service.Demo(Period);Reload();}},true);
-                else TextAt(body,service.ViewPay?"Chi phí theo phòng ban":"Chấm công tháng",25,top,300,38,13,true);
+                else
+#endif
+                TextAt(body,service.ViewPay?"Chi phí theo phòng ban":"Chấm công tháng",25,top,300,38,13,true);
             }
             if(page==1&&service.HR){Cmd("+  Nhân viên",144,()=>Edit(null),true);Cmd("Sửa hồ sơ",120,EditSelected);}
             if(page==2&&service.HR&&!locked){Cmd("Ghi công",125,EditSelected,true);Cmd("Xóa công",115,DeleteSelected);}
@@ -119,7 +130,7 @@ internal sealed partial class MainWindow:Form
             if(page==4){
                 if(service.Finance&&!locked)Cmd("Tính lương",126,()=>{service.Calculate(Period);Reload();},true);
                 if(service.Review&&!locked)Cmd("Khóa sổ",105,()=>{
-                    if(Confirm($"Khóa vĩnh viễn bảng lương {Period:MM/yyyy}?")){service.Close(Period);Reload();}
+                    if(Confirm($"Xác nhận khóa bảng lương {Period:MM/yyyy}?")){service.Close(Period);Reload();}
                 });
                 Cmd("In phiếu",106,()=>Reports.Preview(this,grid,Period,locked,true));
             }
@@ -202,5 +213,6 @@ internal sealed partial class MainWindow:Form
         }finally{body.ResumeLayout(true);}
     }
 }
+
 
 

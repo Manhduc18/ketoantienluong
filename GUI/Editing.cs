@@ -49,12 +49,15 @@ internal sealed partial class MainWindow
                 service.Adjust(Period,id,(int)list[person.SelectedIndex]["Id"],kind.Text,reason.Text,amt.Value);
             });
         }
+#if !DEMO
         if(page==6){
             var user=f.Input("Tài khoản","",48);
             var pass=f.Input("Mật khẩu (tối thiểu 8 ký tự)","",128,true);
             var role=f.Pick("Vai trò",new[]{"Nhân sự","Kế toán","Giám đốc","Quản trị"});
             saved=f.Save(()=>service.Create(user.Text,pass.Text,role.Text));
         }
+#endif
         if(saved)Reload();
     }
 }
+

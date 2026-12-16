@@ -76,6 +76,7 @@ internal sealed class Editor:Form
         });
         return ShowDialog()==DialogResult.OK;
     }
+#if !DEMO
     public static bool SignIn(PayrollService service)
     {
         bool first=service.First;
@@ -92,5 +93,5 @@ internal sealed class Editor:Form
             service.Authenticate(login.Text,password.Text);
         },first?"Tạo và đăng nhập":"Đăng nhập");
     }
+#endif
 }
-

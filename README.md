@@ -1,12 +1,37 @@
 # LedgerPay · Kế toán tiền lương
 
+## [⬇ Tải bản demo Windows có sẵn dữ liệu mẫu (.zip)](https://github.com/Manhduc18/ketoantienluong/raw/refs/heads/main/Demo/LedgerPay-Demo.zip)
+
+**Giải nén → mở `LedgerPay-Demo.exe`** trên Windows có .NET Framework 4.8 trở lên. Không cần đăng nhập, cài SQL Server hay Visual Studio.
+
+Tháng 12/2026 có sẵn 8 nhân viên thuộc 4 phòng ban. Thử vào **Chấm công → NV001 → Ghi công**, đổi 22 thành 21 công hưởng lương, sau đó chọn **Bảng lương → Tính lương** để xem thay đổi. Có thể in phiếu, xuất CSV và khóa sổ.
+
+Chọn **Đặt lại mẫu** hoặc mở lại ứng dụng để khôi phục dữ liệu. Bản demo dùng một kỳ giả lập trong bộ nhớ và tính bằng C# để chạy ngoại tuyến. Bản đầy đủ bên dưới có đăng nhập, phân quyền, lưu nhiều kỳ và tính bằng SQL Server.
+
+[Hướng dẫn demo](Demo/HUONG-DAN.txt) · [Xem ảnh bảng lương](docs/payroll.png) · [Mã nguồn demo](Demo)
+
+<details>
+<summary>Kiểm tra tệp tải về và biên dịch demo</summary>
+
+SHA-256 của LedgerPay-Demo.zip
+
+```text
+F42143CC3D252A58FC313961957A566F2B171FC6C348451E0A8AF83614C3426A
+```
+
+Biên dịch với `dotnet build LedgerPay.csproj -c Demo`. Chạy `bin\Demo\net48\LedgerPay-Demo.exe --test` để kiểm tra dữ liệu và giao diện mẫu. Mã thoát 0 là thành công.
+
+</details>
+
+## Bản đầy đủ
+
 Ứng dụng desktop tiếng Việt cho quy trình trả lương theo tháng, từ ghi nhận công đến khóa sổ. Dự án sử dụng **C# WinForms, .NET Framework 4.8, ADO.NET và SQL Server**.
 
 ![Tổng quan 8 nhân viên, 4 phòng ban và cơ cấu thu nhập](docs/overview.png)
 
 [Phân tích nghiệp vụ và sơ đồ Use Case, BFD, DFD, ERD](docs/analysis.md) · [SQL và Stored Procedure](Database/Schema.sql) · [Kiểm thử tích hợp](Tests/Checks.cs)
 
-## Chạy trên Windows
+## Cài đặt bản đầy đủ trên Windows
 
 1. Chuẩn bị .NET SDK 9, .NET Framework 4.8 Developer Pack và SQL Server Express LocalDB (đã thử với bản 2019). Có thể dùng Visual Studio 2022 với workload .NET desktop development.
 2. Giải nén mã nguồn, chạy **run.cmd** hoặc mở **LedgerPay.csproj** trong Visual Studio. Cách chạy từ PowerShell là `dotnet run --project LedgerPay.csproj -c Release`.
@@ -15,7 +40,7 @@
 
 Ứng dụng tự tạo LedgerPayVN trên `(localdb)\MSSQLLocalDB` bằng Windows Authentication. Để dùng instance khác, đặt biến môi trường LEDGERPAY_SERVER trước khi chạy, ví dụ `$env:LEDGERPAY_SERVER = '.\SQLEXPRESS'`. Tài khoản Windows cần quyền tạo cơ sở dữ liệu lúc khởi tạo. Không cần chạy SQL thủ công. Nếu kết nối thất bại, kiểm tra `sqllocaldb info` và `sqllocaldb start MSSQLLocalDB`.
 
-## Kịch bản demo 3 phút
+## Kịch bản 3 phút cho bản đầy đủ
 
 1. Trên **Tổng quan**, đối chiếu tổng thu nhập 200.534.090 đ và thực lĩnh 178.048.613 đ của bộ mẫu.
 2. Vào **Chấm công**, sửa NV001 từ 22 xuống 21 ngày. Bảng lương tạm hết hiệu lực. Chọn **Bảng lương → Tính lương** để tạo lại.

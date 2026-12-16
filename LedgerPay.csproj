@@ -11,4 +11,17 @@
   <ItemGroup>
     <EmbeddedResource Include="Database\*.sql" />
   </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' != 'Demo'">
+    <Compile Remove="Demo\**\*.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Demo'">
+    <AssemblyName>LedgerPay-Demo</AssemblyName>
+    <DefineConstants>DEMO</DefineConstants>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Demo'">
+    <Compile Remove="Program.cs;Tests\**\*.cs;BLL\**\*.cs;DAL\**\*.cs" />
+    <EmbeddedResource Remove="Database\*.sql" />
+  </ItemGroup>
 </Project>
+
