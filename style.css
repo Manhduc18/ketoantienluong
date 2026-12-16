@@ -157,3 +157,12 @@ dialog:has(#entries){width:min(680px,96vw)}
  .record .remove{grid-column:1/-1;justify-self:end;padding:6px}
  .atSummary{gap:10px}#preview{font-size:12px}
 }
+
+.queue{padding:0 22px 16px}.queue .head{padding:18px 0 12px}.queue article{padding:12px 0 0}.queue article+article{border-top:1px solid var(--line);margin-top:16px}.queue .row{margin:0;font-size:14px}.queue strong{color:#075c50}
+.queue p,.memo{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.queue .empty{color:var(--muted)}
+#session{flex-wrap:wrap}.bell b{background:#b43736;border-radius:18px;padding:0 6px;color:white}
+textarea{font:inherit;font-size:15px;padding:10px;border:1px solid #bdcec9;border-radius:6px;resize:vertical}
+details summary{cursor:pointer;font-weight:600;color:var(--green)}
+button:disabled{opacity:.5;cursor:default}#invite{width:100%}
+@media(max-width:970px){nav button:last-child{grid-column:1/-1}.period{gap:10px}#session{gap:8px}.period button{padding:7px}}
+@media print{.queue{display:none}}
