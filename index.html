@@ -3,18 +3,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LedgerPay · Kế toán tiền lương</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2026a">
 <body>
+<div id="login">
+<section class="welcome">
+<div class="intro"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#006455"/><path d="M8 8h5v13h13v5H8z" fill="white"/><path d="M16 8h10v5H16zm0 8h7v3h-7z" fill="#9ae9bc"/></svg>LedgerPay</div>
+<h1>Kế toán tiền lương</h1><p>Quản lý hồ sơ, đối soát ngày công và duyệt lương theo từng tháng.</p>
+<div class="stats"><b>20<small>Nhân viên</small></b><b>06<small>Phòng ban</small></b><b>12<small>Kỳ lương</small></b></div>
+<div id="city"></div></div>
+<form id="entry" autocomplete="off">
+<small class="label">BẢN TRẢI NGHIỆM · 2026</small><h1>Đăng nhập</h1>
+<p class="sub">Chọn vai trò để điền tài khoản mẫu.</p>
+<div class="choices"><button type="button" data-user="ketoan">Kế toán</button><button type="button" data-user="quanly">Quản lý</button></div>
+<p id="scope"></p>
+<label>Tài khoản<input name="user" autocomplete="off" required></label>
+<label>Mật khẩu<input name="pass" type="password" autocomplete="off" required></label>
+<p id="invalid" role="alert"></p>
+<button class="primary">Đăng nhập →</button>
+<small>Mật khẩu mẫu <b>Demo2026</b> · Chỉ dùng dữ liệu giả lập. Tải lại trang sẽ khôi phục toàn bộ dữ liệu.</small>
+</form></section></div>
+<div id="workspace" hidden>
 <aside>
 <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#006455"/><path d="M8 8h5v13h13v5H8z" fill="white"/><path d="M16 8h10v5H16zm0 8h7v3h-7z" fill="#9ae9bc"/></svg>LedgerPay</div>
-<nav></nav>
+<div id="identity"></div><nav></nav>
 <footer><p>Phiên dùng thử</p><small>Dữ liệu mẫu chỉ lưu trong phiên này. Không nhập thông tin thật.</small><button data-act="reset">Đặt lại mẫu</button><a href="https://github.com/Manhduc18/ketoantienluong" target="_blank" rel="noopener">Mã nguồn GitHub ↗</a></footer>
 </aside>
-<main><header><div><h1></h1><span id="status"></span></div><div id="tools"></div></header>
+<main><div class="period"><label>Kỳ lương <select id="period" aria-label="Kỳ lương"></select></label><div id="session"></div></div><header><div><h1></h1><span id="status"></span></div><div id="tools"></div></header>
 <div id="content"></div>
 <p class="mobile"><button data-act="reset">Đặt lại mẫu</button> · Dữ liệu giả lập trong phiên</p>
 </main>
-<dialog><form></form></dialog>
+</div><dialog><form></form></dialog>
 <div id="notice" role="status"></div>
-<script src="pay.js"></script><script src="app.js"></script>
+<script src="pay.js?v=2026a"></script><script src="app.js?v=2026a"></script>
 </body></html>
